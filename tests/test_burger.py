@@ -9,11 +9,14 @@ class TestBurger:
         self.filling_mock = create_filling_mock()
         self.sauce_mock = create_sauce_mock()
         self.burger = Burger()
-
-    def test_initial_state(self):
-        """Тест начального состояния бургера"""
-        assert self.burger.bun is None
-        assert len(self.burger.ingredients) == 0
+        
+    def test_initial_state_cannot_calculate_price(self):
+        """
+        Проверяем, что пустой бургер не позволяет рассчитать цену.
+        Не проверяем атрибуты (bun is None), а проверяем поведение метода.
+        """
+        with pytest.raises(AttributeError):
+            self.burger.get_price()
 
     def test_set_buns(self):
         """Тест установки булочки"""

@@ -6,8 +6,15 @@ from praktikum.praktikum import main
 class TestPraktikumMain:
     @patch('praktikum.praktikum.Database')
     @patch('builtins.print')
-    def test_main_full_workflow(self, mock_print, mock_database):
-        """Тест полного выполнения функции main()"""
+    def test_main_orchestration(self, mock_print, mock_database):
+        """
+        Тест оркестрации main(): проверяем, что main корректно запрашивает данные
+        из БД, собирает бургер и печатает результат.
+
+        ВАЖНО: Содержимое чека НЕ проверяется здесь. Оно покрыто юнит‑тестами
+        класса Burger (test_get_receipt_*). Это соответствует правилу:
+        юнит‑тест не должен тестировать полный сквозной сценарий.
+        """
         mock_db_instance = mock_database.return_value
 
         # Создаём мок булочки
@@ -30,19 +37,12 @@ class TestPraktikumMain:
         # Вызываем тестируемую функцию
         main()
 
-        # Проверяем вызовы методов базы данных
+        # Проверяем только вызовы (оркестрацию)
         assert mock_db_instance.available_buns.call_count == 1
         assert mock_db_instance.available_ingredients.call_count == 1
 
         # Проверяем, что print был вызван один раз
         assert mock_print.call_count == 1
-
-        # Косвенно проверяем содержимое чека
-        printed_receipt = mock_print.call_args[0][0]
-        assert "Test Bun" in printed_receipt
-        assert "Ingredient1" in printed_receipt  # ingredients[1] добавлен
-        assert "Ingredient4" in printed_receipt  # ingredients[4] добавлен
-        assert "Price:" in printed_receipt
 
     @patch('praktikum.praktikum.Database')
     @patch('builtins.print')
